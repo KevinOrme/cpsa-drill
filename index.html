@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CPSA Drill">
+<title>CPSA Drill</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>CPSA Drill</h1>
+  <nav>
+    <button data-view="home" class="active">Drill</button>
+    <button data-view="progress">Progress</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-home" class="view">
+    <div class="card">
+      <div class="stat-row">
+        <div><span id="stat-due">0</span><small>due now</small></div>
+        <div><span id="stat-new">0</span><small>new</small></div>
+        <div><span id="stat-mastered">0</span><small>mastered</small></div>
+      </div>
+      <button id="start" class="primary big">Start session</button>
+    </div>
+
+    <h2>Topics</h2>
+    <div id="topic-chips" class="chips"></div>
+
+    <h2>Drill modes</h2>
+    <div id="mode-chips" class="chips"></div>
+  </section>
+
+  <section id="view-drill" class="view hidden">
+    <div class="drill-top">
+      <span id="drill-count"></span>
+      <span id="drill-tag" class="tag"></span>
+      <button id="drill-quit" class="link">End</button>
+    </div>
+    <div class="card">
+      <p id="q-mode" class="muted"></p>
+      <p id="q-text" class="question"></p>
+      <div id="q-options" class="options"></div>
+      <form id="q-typed" class="typed hidden" autocomplete="off">
+        <input id="q-input" inputmode="numeric" placeholder="Type your answer">
+        <button class="primary" type="submit">Check</button>
+      </form>
+      <div id="q-feedback" class="feedback hidden"></div>
+      <button id="q-next" class="primary big hidden">Next</button>
+    </div>
+  </section>
+
+  <section id="view-done" class="view hidden">
+    <div class="card">
+      <h2>Session done</h2>
+      <p id="done-summary"></p>
+      <button id="done-again" class="primary big">Another session</button>
+    </div>
+  </section>
+
+  <section id="view-progress" class="view hidden">
+    <p class="muted">Mastered means four right answers in a row, spread over about 11 days.</p>
+    <div id="progress-list"></div>
+  </section>
+
+  <section id="view-settings" class="view hidden">
+    <div class="card">
+      <label class="row"><input type="checkbox" id="set-typing"> Type port numbers instead of picking</label>
+      <label class="row">Questions per session
+        <select id="set-length"><option>10</option><option selected>20</option><option>40</option></select>
+      </label>
+    </div>
+    <div class="card">
+      <h2>Back up progress</h2>
+      <p class="muted">Progress is stored on this device. Export it now and then so clearing your browser does not wipe it.</p>
+      <button id="export" class="primary">Export progress</button>
+      <label class="button">Import progress<input type="file" id="import" accept="application/json" hidden></label>
+      <button id="reset" class="danger">Reset all progress</button>
+    </div>
+    <p class="muted" id="bank-info"></p>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

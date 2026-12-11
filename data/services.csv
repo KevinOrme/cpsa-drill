@@ -1,0 +1,63 @@
+port,proto,service,area,syllabus,attacker,enum
+20,TCP,FTP data,Unix,F3,Active-mode FTP data channel; the transfer itself is cleartext,nmap -sV -p20
+21,TCP,FTP,Unix,F3,"Anonymous login, cleartext credentials, writable directories for uploading files",nmap --script ftp-anon -p21; ftp <host>
+22,TCP,SSH,Unix,F9,"Version banner, SSHv1 support, weak algorithms and password brute forcing",ssh-audit <host>; nmap --script ssh2-enum-algos -p22
+23,TCP,Telnet,Network devices,D1,"Cleartext logins and device banners, often on routers and switches",telnet <host>; nmap -sV -p23
+25,TCP,SMTP,Mail,F4,"Username discovery with VRFY/EXPN/RCPT TO, and open mail relaying",smtp-user-enum -M VRFY -U users.txt -t <host>
+49,TCP,TACACS+,Network devices,D3,"Device AAA server; weak shared keys can be cracked from captured traffic",nmap -sV -p49
+53,TCP/UDP,DNS,Recon,C2,"Hostnames and internal layout; zone transfers (over TCP) dump every record",dig axfr @<ns> <domain>; host -l <domain> <ns>
+67,UDP,DHCP server,Network devices,D3,"Rogue DHCP or starvation lets an attacker hand out their own gateway and DNS",nmap -sU --script broadcast-dhcp-discover
+69,UDP,TFTP,Network devices,D1,"No authentication; guess filenames to pull device configs such as Cisco running-config",tftp <host> -c get running-config
+79,TCP,Finger,Unix,F1,"Lists logged-in users, home directories and login times; used for user enumeration",finger @<host>; finger root@<host>
+80,TCP,HTTP,Web,G4,"Web applications, server banners, default content and cleartext traffic",nikto -h <host>; curl -I http://<host>
+88,TCP/UDP,Kerberos,Windows/AD,E3,"Marks a domain controller; valid usernames can be enumerated and AS-REP roasted",kerbrute userenum -d <domain> users.txt
+110,TCP,POP3,Mail,F4,"Cleartext mailbox logins and USER/PASS brute forcing",nc <host> 110
+111,TCP/UDP,RPCbind (portmapper),Unix,F8,"Lists every registered RPC service and its port, such as NFS, mountd and NIS",rpcinfo -p <host>
+113,TCP,Ident,Unix,F1,"Reveals which local user owns a given TCP connection",ident-user-enum <host> 22 80
+119,TCP,NNTP,Recon,C5,"Newsgroup server; posts and headers can leak internal hostnames and users",nc <host> 119
+123,UDP,NTP,Network devices,D1,"Time and version info; monlist returns recent clients and can be abused for amplification",ntpq -c rv <host>; nmap -sU --script ntp-monlist -p123
+135,TCP,MSRPC endpoint mapper,Windows/AD,E1,"Lists RPC endpoints and interfaces on Windows hosts",rpcdump.py <host>; rpcclient -U '' -N <host>
+137,UDP,NetBIOS name service,Windows/AD,E1,"Machine name, domain or workgroup name and logged-on user names",nbtscan <range>; nmblookup -A <host>
+138,UDP,NetBIOS datagram service,Windows/AD,E1,Browser elections and browse list announcements,nmap -sU -p138
+139,TCP,NetBIOS session service,Windows/AD,E1,"SMB over NetBIOS; shares, null sessions and user enumeration on older hosts",enum4linux -a <host>
+143,TCP,IMAP,Mail,F4,Cleartext mailbox logins,nc <host> 143
+161,UDP,SNMP,Network devices,D1,"Default community strings (public/private); walk the MIB for users, processes, routes and interfaces; write access can change device config",onesixtyone -c communities.txt <host>; snmpwalk -v2c -c public <host>
+162,UDP,SNMP trap,Network devices,D1,Receives alerts from devices; traps can leak device details and community strings,nmap -sU -p162
+179,TCP,BGP,Network devices,D3,Internet routing; route hijacking if peering is not authenticated,nmap -sV -p179
+389,TCP/UDP,LDAP,Windows/AD,E2,"Anonymous binds can dump AD users, groups and password policy",ldapsearch -x -H ldap://<host> -b 'dc=corp,dc=local'
+443,TCP,HTTPS,Web,G4,"Web applications plus SSL/TLS weaknesses; certificates leak hostnames",sslscan <host>; testssl.sh <host>
+445,TCP,SMB,Windows/AD,E1,"Shares, null sessions, users and groups, password policy, and remote exploits such as MS08-067 and MS17-010",smbclient -L //<host> -N; enum4linux -a <host>
+464,TCP/UDP,Kerberos password change (kpasswd),Windows/AD,E3,Another sign of a domain controller,nmap -sV -p464
+500,UDP,IKE (ISAKMP),Network devices,D4,"IPsec VPN fingerprinting; aggressive mode leaks a crackable pre-shared key hash",ike-scan -A <host>; psk-crack hash.txt
+512,TCP,rexec,Unix,F6,"Remote execution with cleartext username and password",nmap -sV -p512
+513,TCP,rlogin,Unix,F6,"Trust via /etc/hosts.equiv and .rhosts; may allow login without a password",rlogin -l root <host>
+513,UDP,rwho,Unix,F1,Broadcasts who is logged in to each host,rwho
+514,TCP,rsh,Unix,F6,"Runs commands remotely if a trust relationship exists, no password needed",rsh -l root <host> id
+514,UDP,Syslog,Network devices,D2,"Cleartext log messages; can be read in transit or spoofed",nmap -sU -p514
+515,TCP,LPD (printer),Unix,F8,"Printer spooler; print jobs and old LPD exploits",nmap -sV -p515
+520,UDP,RIP,Network devices,D3,"Unauthenticated route updates can be injected; RIPv1 has no auth",nmap -sU --script broadcast-rip-discover
+587,TCP,SMTP submission,Mail,F4,Authenticated mail submission; brute forcing and relay testing,swaks --to <user> --server <host>:587
+623,UDP,IPMI,Network devices,D1,"Server management (BMC); RAKP lets you grab password hashes for offline cracking",nmap -sU --script ipmi-version -p623
+631,TCP,IPP (CUPS),Unix,F8,Printing service with a web admin interface,curl http://<host>:631
+636,TCP,LDAPS,Windows/AD,E2,"LDAP over SSL; same directory data as 389 once bound",ldapsearch -x -H ldaps://<host>
+873,TCP,rsync,Unix,F3,"Unauthenticated modules may allow reading or writing files",rsync <host>::
+993,TCP,IMAPS,Mail,F4,IMAP over SSL; still open to password guessing,openssl s_client -connect <host>:993
+995,TCP,POP3S,Mail,F4,POP3 over SSL; still open to password guessing,openssl s_client -connect <host>:995
+1080,TCP,SOCKS proxy,Web,G1,"Open proxies let you pivot into internal networks",nmap --script socks-open-proxy -p1080
+1433,TCP,Microsoft SQL Server,Databases,J1,"Default or blank sa password, xp_cmdshell for OS commands, linked servers",nmap --script ms-sql-info -p1433; impacket-mssqlclient sa@<host>
+1434,UDP,SQL Server Browser,Databases,J1,"Lists SQL instances, versions and their TCP ports",nmap -sU --script ms-sql-info -p1434
+1521,TCP,Oracle TNS listener,Databases,J2,"Version and SID enumeration, default accounts such as SCOTT/TIGER and SYS",odat sidguesser -s <host>; tnscmd10g version -h <host>
+1723,TCP,PPTP,Network devices,D4,"Legacy VPN with weak MS-CHAPv2 authentication",nmap -sV -p1723
+1812,UDP,RADIUS authentication,Network devices,D6,"AAA for VPN and Wi-Fi; weak shared secrets crackable from captures",nmap -sU -p1812
+1900,UDP,SSDP (UPnP),Network devices,D3,Device discovery; UPnP can open firewall ports,nmap -sU --script upnp-info -p1900
+1985,UDP,HSRP,Network devices,D3,"Gateway redundancy; plaintext auth ('cisco') lets you become the active router",yersinia; tcpdump -i eth0 udp port 1985
+2049,TCP/UDP,NFS,Unix,F5,"Exported shares; mount them and spoof UID/GID; no_root_squash gives root files",showmount -e <host>; mount -t nfs <host>:/export /mnt
+3268,TCP,Global Catalog (LDAP),Windows/AD,E3,"Forest-wide LDAP search across all domains",ldapsearch -x -H ldap://<host>:3268
+3306,TCP,MySQL,Databases,J3,"Weak or blank root password; read files with LOAD_FILE",mysql -h <host> -u root; nmap --script mysql-empty-password -p3306
+3389,TCP/UDP,RDP,Windows/AD,E5,"Remote desktop logins, brute forcing and exploits such as BlueKeep",nmap --script rdp-ntlm-info -p3389
+5060,TCP/UDP,SIP,Network devices,D5,"VoIP; enumerate extensions and fingerprint PBXs",svmap <range>; svwar -m INVITE <host>
+5432,TCP,PostgreSQL,Databases,J3,"Default postgres account; COPY ... FROM PROGRAM runs OS commands",psql -h <host> -U postgres
+5900,TCP,VNC,Remote access,E7,"Remote desktop with weak or no password",nmap --script vnc-info -p5900; vncviewer <host>
+5985,TCP,WinRM (HTTP),Windows/AD,E5,"Remote PowerShell with valid credentials",evil-winrm -i <host> -u <user> -p <pass>
+6000,TCP,X11,Unix,F7,"Open X server (xhost +) allows screenshots and keystroke logging",xwd -root -display <host>:0; nmap --script x11-access -p6000
+8080,TCP,HTTP alternate / proxy,Web,G1,"Admin consoles such as Tomcat manager, and web proxies",nikto -h <host> -p 8080
