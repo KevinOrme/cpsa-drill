@@ -44,7 +44,7 @@ Each row automatically becomes four questions (port to service, service to port,
 | exam | CPSA |
 | topic | Network devices |
 | syllabus | D1 |
-| mode | `scenario` |
+| mode | `scenario` or `concept` (key facts) |
 | question | The question text |
 | answer | The right answer |
 | wrong1, wrong2, wrong3 | Three wrong answers |

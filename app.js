@@ -62,6 +62,7 @@ const MODES = {
   proto: 'TCP, UDP or both?',
   attacker: 'What does this give an attacker?',
   scenario: 'Scenarios',
+  concept: 'Key facts',
 };
 let services = [], bank = [];
 

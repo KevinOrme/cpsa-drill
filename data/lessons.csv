@@ -1,6 +1,9 @@
 id,topic,title,syllabus,file
 l001,Getting started,How the CPSA exam works,A1,cpsa-exam.md
 l002,Getting started,TCP vs UDP: the ones that catch people out,B1,tcp-vs-udp.md
+l012,Engagement and law,The engagement lifecycle,A1,a-engagement.md
+l013,Engagement and law,Law and compliance,A2,a-law.md
+l014,Engagement and law,"Scoping, risk and reporting",A3 A4 A5,a-scoping-risk.md
 l003,Windows/AD,SMB and NetBIOS enumeration,E1 E2,smb-netbios.md
 l004,Windows/AD,Active Directory ports and roles,E3,active-directory.md
 l005,Unix,"Unix user enumeration: finger, rusers, rwho",F1,unix-user-enum.md
