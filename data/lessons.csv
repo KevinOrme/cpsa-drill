@@ -1,0 +1,12 @@
+id,topic,title,syllabus,file
+l001,Getting started,How the CPSA exam works,A1,cpsa-exam.md
+l002,Getting started,TCP vs UDP: the ones that catch people out,B1,tcp-vs-udp.md
+l003,Windows/AD,SMB and NetBIOS enumeration,E1 E2,smb-netbios.md
+l004,Windows/AD,Active Directory ports and roles,E3,active-directory.md
+l005,Unix,"Unix user enumeration: finger, rusers, rwho",F1,unix-user-enum.md
+l006,Unix,NFS and the r-services,F5 F6,nfs-r-services.md
+l007,Network devices,SNMP,D1,snmp.md
+l008,Network devices,Cisco configs and management protocols,D1 D7,cisco.md
+l009,Mail,"SMTP: VRFY, EXPN and open relays",F4,smtp.md
+l010,Databases,Database ports and default accounts,J1 J2 J3,databases.md
+l011,Recon,DNS records and zone transfers,C2,dns.md

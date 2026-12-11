@@ -2,7 +2,7 @@
 
 // ---------- storage ----------
 const STORE_KEY = 'cpsa-drill-v1';
-const DEFAULT_STATE = { cards: {}, settings: { typing: true, length: 20, topics: [], modes: [] } };
+const DEFAULT_STATE = { cards: {}, read: {}, settings: { typing: true, length: 20, topics: [], modes: [] } };
 
 function loadState() {
   try {
@@ -125,8 +125,9 @@ const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); O
 function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
   $(`view-${name}`).classList.remove('hidden');
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name || (name === 'drill' || name === 'done') && b.dataset.view === 'home'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name || (name === 'drill' || name === 'done') && b.dataset.view === 'home' || (name === 'topic' || name === 'lesson') && b.dataset.view === 'learn'));
   if (name === 'home') renderHome();
+  if (name === 'learn') renderLearn();
   if (name === 'progress') renderProgress();
   if (name === 'settings') renderSettings();
   window.scrollTo(0, 0);
@@ -296,6 +297,107 @@ $('reset').onclick = () => {
   state = structuredClone(DEFAULT_STATE); save(); resetArmed = false; $('reset').textContent = 'Reset all progress'; renderSettings();
 };
 
+
+// ---------- learn mode ----------
+let lessons = [];
+let currentTopic = null;
+
+// Small Markdown renderer: headings, lists, tables, code, bold, italics, inline code, links.
+function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function inline(t) {
+  return esc(t)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function markdown(md) {
+  const lines = md.replace(/\r/g, '').split('\n'); let html = '', i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) { let code = ''; i++; while (i < lines.length && !/^```/.test(lines[i])) code += lines[i++] + '\n'; i++; html += `<pre><code>${esc(code)}</code></pre>`; continue; }
+    const h = l.match(/^(#{1,4})\s+(.*)/); if (h) { const n = Math.max(2, h[1].length); html += `<h${n}>${inline(h[2])}</h${n}>`; i++; continue; }
+    if (/^\s*\|/.test(l)) {
+      const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+      const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      html += '<div class="tablewrap"><table><thead><tr>' + cells(body[0]).map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+        body.slice(1).map(r => '<tr>' + cells(r).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const ordered = /^\s*\d+\./.test(l); let items = '';
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) items += `<li>${inline(lines[i++].replace(/^\s*([-*]|\d+\.)\s+/, ''))}</li>`;
+      html += ordered ? `<ol>${items}</ol>` : `<ul>${items}</ul>`; continue;
+    }
+    if (/^>\s?/.test(l)) { let q = ''; while (i < lines.length && /^>\s?/.test(lines[i])) q += lines[i++].replace(/^>\s?/, '') + ' '; html += `<blockquote>${inline(q)}</blockquote>`; continue; }
+    if (!l.trim()) { i++; continue; }
+    let para = ''; while (i < lines.length && lines[i].trim() && !/^(#|```|\s*\||\s*[-*]\s|\s*\d+\.\s|>)/.test(lines[i])) para += lines[i++] + ' ';
+    html += `<p>${inline(para.trim())}</p>`;
+  }
+  return html;
+}
+
+function learnTopics() {
+  const order = [...new Set([...lessons.map(l => l.topic), ...allTopics()])];
+  return order;
+}
+function renderLearn() {
+  const list = $('learn-list'); list.innerHTML = '';
+  learnTopics().forEach(t => {
+    const ls = lessons.filter(l => l.topic === t);
+    const read = ls.filter(l => state.read && state.read[l.id]).length;
+    const qs = bank.filter(q => q.topic === t);
+    const mastered = qs.filter(q => cardState(q.id).box >= MASTERED_BOX).length;
+    const b = el('button', { className: 'card topic-row' });
+    b.append(el('strong', {}, t));
+    b.append(el('small', { className: 'muted' },
+      `${ls.length ? `${read}/${ls.length} lessons read` : 'No lessons yet'}${qs.length ? ` · ${mastered}/${qs.length} questions mastered` : ''}`));
+    b.onclick = () => openTopic(t);
+    list.append(b);
+  });
+}
+function openTopic(t) {
+  currentTopic = t;
+  $('topic-title').textContent = t;
+  const box = $('topic-lessons'); box.innerHTML = '';
+  lessons.filter(l => l.topic === t).forEach(l => {
+    const b = el('button', { className: 'card lesson-row' + (state.read && state.read[l.id] ? ' done' : '') });
+    b.append(el('span', {}, (state.read && state.read[l.id] ? '✓ ' : '') + l.title));
+    if (l.syllabus) b.append(el('small', { className: 'tag' }, l.syllabus));
+    b.onclick = () => openLesson(l);
+    box.append(b);
+  });
+  const ports = $('topic-ports'); ports.innerHTML = '';
+  const rows = services.filter(s => s.area === t).sort((a, b) => Number(a.port) - Number(b.port));
+  $('topic-ports-wrap').classList.toggle('hidden', !rows.length);
+  rows.forEach(s => {
+    const d = el('details', { className: 'port-row' });
+    const sum = el('summary');
+    sum.append(el('span', { className: 'pnum' }, s.port), el('span', { className: 'pproto' }, s.proto), el('span', {}, s.service));
+    d.append(sum, el('p', {}, s.attacker + '.'));
+    const c = el('pre'); c.append(el('code', {}, s.enum.split('; ').join('\n'))); d.append(c);
+    ports.append(d);
+  });
+  $('topic-drill').classList.toggle('hidden', !bank.some(q => q.topic === t));
+  showView('topic');
+}
+async function openLesson(l) {
+  $('lesson-body').innerHTML = '<p class="muted">Loading…</p>';
+  showView('lesson');
+  try {
+    const md = await fetch(`data/lessons/${l.file}`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+    $('lesson-body').innerHTML = markdown(md);
+    state.read = state.read || {}; state.read[l.id] = Date.now(); save();
+  } catch (e) { $('lesson-body').innerHTML = `<p>Could not load ${esc(l.file)}.</p>`; }
+  $('lesson-drill').classList.toggle('hidden', !bank.some(q => q.topic === l.topic));
+}
+function drillTopic() { state.settings.topics = [currentTopic]; state.settings.modes = []; save(); startSession(); }
+$('topic-back').onclick = () => showView('learn');
+$('lesson-back').onclick = () => openTopic(currentTopic);
+$('topic-drill').onclick = drillTopic;
+$('lesson-drill').onclick = drillTopic;
+
 // ---------- wiring ----------
 document.querySelectorAll('nav button').forEach(b => (b.onclick = () => { session = null; showView(b.dataset.view); }));
 $('start').onclick = startSession;
@@ -305,8 +407,9 @@ $('q-next').onclick = next;
 $('q-typed').onsubmit = e => { e.preventDefault(); if (!session.answered) answer($('q-input').value); };
 
 async function init() {
-  const [s, q] = await Promise.all(['data/services.csv', 'data/questions.csv'].map(u => fetch(u).then(r => r.text())));
+  const [s, q, l] = await Promise.all(['data/services.csv', 'data/questions.csv', 'data/lessons.csv'].map(u => fetch(u).then(r => (r.ok ? r.text() : ''))));
   services = parseCSV(s);
+  lessons = l ? parseCSV(l).filter(x => x.id && x.file) : [];
   bank = buildBank(services, parseCSV(q));
   showView('home');
 }

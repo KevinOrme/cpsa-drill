@@ -17,6 +17,7 @@
 <header>
   <h1>CPSA Drill</h1>
   <nav>
+    <button data-view="learn">Learn</button>
     <button data-view="home" class="active">Drill</button>
     <button data-view="progress">Progress</button>
     <button data-view="settings">Settings</button>
@@ -39,6 +40,29 @@
 
     <h2>Drill modes</h2>
     <div id="mode-chips" class="chips"></div>
+  </section>
+
+  <section id="view-learn" class="view hidden">
+    <p class="muted">Read a topic, then drill it. Lessons you have opened are ticked.</p>
+    <div id="learn-list"></div>
+  </section>
+
+  <section id="view-topic" class="view hidden">
+    <button id="topic-back" class="link">&larr; All topics</button>
+    <h2 id="topic-title"></h2>
+    <div id="topic-lessons"></div>
+    <div id="topic-ports-wrap">
+      <h2>Port reference</h2>
+      <p class="muted">Tap a row to see what it gives an attacker and how to enumerate it.</p>
+      <div id="topic-ports"></div>
+    </div>
+    <button id="topic-drill" class="primary big">Drill this topic</button>
+  </section>
+
+  <section id="view-lesson" class="view hidden">
+    <button id="lesson-back" class="link">&larr; Back</button>
+    <article id="lesson-body" class="card lesson"></article>
+    <button id="lesson-drill" class="primary big">Drill this topic</button>
   </section>
 
   <section id="view-drill" class="view hidden">

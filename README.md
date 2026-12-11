@@ -4,6 +4,10 @@ A phone-friendly study app for the CREST CPSA exam. Add it to your home screen a
 
 Round 1 covers ports and services. CPIA will come as a separate module later.
 
+## Learn
+
+The Learn tab lists every topic. Each topic has short lessons, a port reference you can tap through, and a **Drill this topic** button that starts a session on just that topic.
+
 ## Drill modes
 
 - **What runs on this port?** Port to service, multiple choice.
@@ -47,6 +51,10 @@ Each row automatically becomes four questions (port to service, service to port,
 | explanation | Shown after answering |
 
 Put any text that contains a comma in double quotes.
+
+### Lessons: `data/lessons.csv` and `data/lessons/*.md`
+
+Each lesson is a Markdown file in `data/lessons/`, listed in `data/lessons.csv` with these columns: id, topic, title, syllabus, file. The topic must match the topic name used in the question files so that **Drill this topic** works. Lessons support headings (`##`, `###`), bullet and numbered lists, tables, code blocks, `**bold**` and quotes (`>`).
 
 ## Running it
 

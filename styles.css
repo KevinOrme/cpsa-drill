@@ -42,3 +42,28 @@ select { font-size:16px; padding:6px; border-radius:8px; background:var(--bg); c
 .prow { display:flex; justify-content:space-between; margin-bottom:8px; }
 .bar { height:8px; background:var(--bg); border-radius:4px; overflow:hidden; margin-bottom:6px; }
 .bar div { height:100%; background:var(--ok); }
+.topic-row, .lesson-row { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:100%; text-align:left; color:var(--text); border:1px solid var(--line); font-size:17px; }
+.lesson-row { flex-direction:row; justify-content:space-between; align-items:center; }
+.lesson-row.done { opacity:.75; }
+.port-row { background:var(--card); border-radius:10px; margin-bottom:6px; padding:0 12px; }
+.port-row summary { display:flex; gap:10px; padding:12px 0; cursor:pointer; list-style:none; }
+.port-row summary::-webkit-details-marker { display:none; }
+.pnum { font-weight:700; min-width:3.2em; color:var(--accent); }
+.pproto { color:var(--muted); font-size:13px; min-width:4.5em; padding-top:2px; }
+.port-row p { margin:0 0 8px; font-size:15px; }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow-x:auto; font-size:13px; margin:0 0 12px; white-space:pre; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+p code, li code, td code { background:var(--bg); padding:1px 5px; border-radius:4px; font-size:.9em; }
+.lesson { font-size:16px; }
+.lesson h2 { color:var(--text); text-transform:none; letter-spacing:0; font-size:22px; margin:0 0 12px; }
+.lesson h3 { font-size:18px; margin:20px 0 8px; color:var(--accent); }
+.lesson h4 { font-size:16px; margin:16px 0 6px; }
+.lesson ul, .lesson ol { padding-left:22px; }
+.lesson li { margin-bottom:6px; }
+.lesson blockquote { margin:12px 0; padding:10px 12px; border-left:3px solid var(--accent); background:var(--bg); border-radius:0 8px 8px 0; }
+.lesson a { color:var(--accent); }
+.tablewrap { overflow-x:auto; margin:10px 0; }
+.lesson table { border-collapse:collapse; font-size:14px; min-width:100%; }
+.lesson th, .lesson td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+.lesson th { background:var(--bg); }
+nav button { padding:8px 4px; }
