@@ -63,6 +63,8 @@ const MODES = {
   attacker: 'What does this give an attacker?',
   scenario: 'Scenarios',
   concept: 'Key facts',
+  command: 'Command builder',
+  flag: 'Flag spotting',
 };
 let services = [], bank = [];
 
@@ -320,7 +322,7 @@ function markdown(md) {
     const h = l.match(/^(#{1,4})\s+(.*)/); if (h) { const n = Math.max(2, h[1].length); html += `<h${n}>${inline(h[2])}</h${n}>`; i++; continue; }
     if (/^\s*\|/.test(l)) {
       const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
-      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => inline(c.trim().replace(/\\\|/g, '|')));
       const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
       html += '<div class="tablewrap"><table><thead><tr>' + cells(body[0]).map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
         body.slice(1).map(r => '<tr>' + cells(r).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';

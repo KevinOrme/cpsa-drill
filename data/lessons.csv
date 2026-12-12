@@ -4,6 +4,13 @@ l002,Getting started,TCP vs UDP: the ones that catch people out,B1,tcp-vs-udp.md
 l012,Engagement and law,The engagement lifecycle,A1,a-engagement.md
 l013,Engagement and law,Law and compliance,A2,a-law.md
 l014,Engagement and law,"Scoping, risk and reporting",A3 A4 A5,a-scoping-risk.md
+l015,Linux basics,"The shell, the prompt and moving around",B14,linux-1-shell.md
+l016,Linux basics,Reading files,B14,linux-2-files.md
+l017,Linux basics,"Users, permissions and sudo",B13,linux-3-permissions.md
+l018,Linux basics,"Finding things: grep, find and locate",B14,linux-4-finding.md
+l019,Linux basics,"Pipes, redirection, variables and PATH",B14,linux-5-pipes.md
+l020,Linux basics,"Scripts, loops and staying safe",B14,linux-6-scripts.md
+l021,Linux basics,Linux quick reference,B13 B14,linux-7-reference.md
 l003,Windows/AD,SMB and NetBIOS enumeration,E1 E2,smb-netbios.md
 l004,Windows/AD,Active Directory ports and roles,E3,active-directory.md
 l005,Unix,"Unix user enumeration: finger, rusers, rwho",F1,unix-user-enum.md
